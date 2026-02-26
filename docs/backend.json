@@ -1,0 +1,570 @@
+{
+  "entities": {
+    "BusinessProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BusinessProfile",
+      "type": "object",
+      "description": "Represents a small business using the BizFlow application, holding core business information.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the BusinessProfile entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The legal or common name of the small business."
+        },
+        "contactEmail": {
+          "type": "string",
+          "description": "The primary contact email address for the business.",
+          "format": "email"
+        },
+        "contactPhone": {
+          "type": "string",
+          "description": "The primary contact phone number for the business."
+        },
+        "address": {
+          "type": "string",
+          "description": "The physical address of the business."
+        },
+        "currency": {
+          "type": "string",
+          "description": "The primary currency used by the business (e.g., USD, EUR, GBP)."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the business profile was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the business profile was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "contactEmail",
+        "currency",
+        "createdAt"
+      ]
+    },
+    "Client": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Client",
+      "type": "object",
+      "description": "Represents a client of the small business, storing contact and related information.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Client entity."
+        },
+        "businessProfileId": {
+          "type": "string",
+          "description": "Reference to the BusinessProfile this client belongs to. (Relationship: BusinessProfile 1:N Client)"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the client."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the client."
+        },
+        "companyName": {
+          "type": "string",
+          "description": "The name of the client's company, if applicable."
+        },
+        "email": {
+          "type": "string",
+          "description": "The primary email address of the client.",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string",
+          "description": "The primary phone number of the client."
+        },
+        "address": {
+          "type": "string",
+          "description": "The physical address of the client."
+        },
+        "notes": {
+          "type": "string",
+          "description": "General notes or remarks about the client."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the client record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the client record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "businessProfileId",
+        "firstName",
+        "lastName",
+        "email",
+        "createdAt"
+      ]
+    },
+    "Appointment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Appointment",
+      "type": "object",
+      "description": "Represents a scheduled meeting or event with a client.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Appointment entity."
+        },
+        "businessProfileId": {
+          "type": "string",
+          "description": "Reference to the BusinessProfile this appointment belongs to. (Relationship: BusinessProfile 1:N Appointment)"
+        },
+        "clientId": {
+          "type": "string",
+          "description": "Reference to the Client associated with this appointment. (Relationship: Client 1:N Appointment)"
+        },
+        "title": {
+          "type": "string",
+          "description": "A brief title or subject for the appointment."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the appointment purpose or agenda."
+        },
+        "startTime": {
+          "type": "string",
+          "description": "The start date and time of the appointment.",
+          "format": "date-time"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "The end date and time of the appointment.",
+          "format": "date-time"
+        },
+        "location": {
+          "type": "string",
+          "description": "The physical or virtual location of the appointment."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the appointment (e.g., Scheduled, Completed, Cancelled, Rescheduled)."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the appointment was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the appointment was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "businessProfileId",
+        "clientId",
+        "title",
+        "startTime",
+        "endTime",
+        "status",
+        "createdAt"
+      ]
+    },
+    "Invoice": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Invoice",
+      "type": "object",
+      "description": "Represents an invoice issued by the business to a client.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Invoice entity."
+        },
+        "businessProfileId": {
+          "type": "string",
+          "description": "Reference to the BusinessProfile this invoice belongs to. (Relationship: BusinessProfile 1:N Invoice)"
+        },
+        "clientId": {
+          "type": "string",
+          "description": "Reference to the Client to whom this invoice is issued. (Relationship: Client 1:N Invoice)"
+        },
+        "invoiceNumber": {
+          "type": "string",
+          "description": "A unique, human-readable invoice number."
+        },
+        "issueDate": {
+          "type": "string",
+          "description": "The date when the invoice was issued.",
+          "format": "date"
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "The date by which the invoice payment is due.",
+          "format": "date"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current payment status of the invoice (e.g., Draft, Sent, Paid, Overdue, Cancelled, Partially Paid)."
+        },
+        "subtotal": {
+          "type": "number",
+          "description": "The sum of all invoice item line totals before tax."
+        },
+        "taxAmount": {
+          "type": "number",
+          "description": "The total amount of tax applied to the invoice."
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "The grand total amount due for the invoice (subtotal + taxAmount)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Any additional notes or terms for the invoice."
+        },
+        "paymentTerms": {
+          "type": "string",
+          "description": "The specific payment terms for the invoice (e.g., 'Net 30', 'Due on receipt')."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the invoice was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the invoice was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "businessProfileId",
+        "clientId",
+        "invoiceNumber",
+        "issueDate",
+        "dueDate",
+        "status",
+        "subtotal",
+        "totalAmount",
+        "createdAt"
+      ]
+    },
+    "InvoiceItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "InvoiceItem",
+      "type": "object",
+      "description": "Represents a single line item within an invoice.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the InvoiceItem entity."
+        },
+        "invoiceId": {
+          "type": "string",
+          "description": "Reference to the Invoice this item belongs to. (Relationship: Invoice 1:N InvoiceItem)"
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the product or service billed."
+        },
+        "quantity": {
+          "type": "number",
+          "description": "The quantity of the product or service."
+        },
+        "unitPrice": {
+          "type": "number",
+          "description": "The price per unit of the product or service."
+        },
+        "lineTotal": {
+          "type": "number",
+          "description": "The total amount for this line item (quantity * unitPrice)."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the invoice item was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the invoice item was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "invoiceId",
+        "description",
+        "quantity",
+        "unitPrice",
+        "lineTotal",
+        "createdAt"
+      ]
+    },
+    "ExpenseCategory": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ExpenseCategory",
+      "type": "object",
+      "description": "Defines a category for organizing expenses (e.g., 'Office Supplies', 'Rent').",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ExpenseCategory entity."
+        },
+        "businessProfileId": {
+          "type": "string",
+          "description": "Reference to the BusinessProfile this expense category belongs to. (Relationship: BusinessProfile 1:N ExpenseCategory)"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the expense category (e.g., 'Travel', 'Utilities')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of what expenses fall under this category."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the expense category was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the expense category was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "businessProfileId",
+        "name",
+        "createdAt"
+      ]
+    },
+    "Expense": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Expense",
+      "type": "object",
+      "description": "Represents a single financial outlay or cost incurred by the business.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Expense entity."
+        },
+        "businessProfileId": {
+          "type": "string",
+          "description": "Reference to the BusinessProfile this expense belongs to. (Relationship: BusinessProfile 1:N Expense)"
+        },
+        "categoryId": {
+          "type": "string",
+          "description": "Reference to the ExpenseCategory this expense falls under. (Relationship: ExpenseCategory 1:N Expense)"
+        },
+        "amount": {
+          "type": "number",
+          "description": "The monetary amount of the expense."
+        },
+        "date": {
+          "type": "string",
+          "description": "The date when the expense was incurred.",
+          "format": "date"
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the expense, often from a transaction statement."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Additional notes or details about the expense."
+        },
+        "receiptUrl": {
+          "type": "string",
+          "description": "A URL linking to an uploaded receipt image or document for the expense.",
+          "format": "uri"
+        },
+        "merchant": {
+          "type": "string",
+          "description": "The name of the vendor or merchant from whom the expense was incurred."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the expense record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the expense record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "businessProfileId",
+        "categoryId",
+        "amount",
+        "date",
+        "description",
+        "createdAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/businessProfiles/{businessProfileId}",
+        "definition": {
+          "entityName": "BusinessProfile",
+          "schema": {
+            "$ref": "#/backend/entities/BusinessProfile"
+          },
+          "description": "Stores core information for each small business using BizFlow. Each document must include 'ownerId' (the Firebase UID of the creator) and a 'members' map (UIDs to roles, e.g., {'uid1': 'admin', 'uid2': 'editor'}) for authorization. These fields are critical for authorization independence and are denormalized to all sub-entities.",
+          "params": [
+            {
+              "name": "businessProfileId",
+              "description": "Unique identifier for a BusinessProfile."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/businessProfiles/{businessProfileId}/clients/{clientId}",
+        "definition": {
+          "entityName": "Client",
+          "schema": {
+            "$ref": "#/backend/entities/Client"
+          },
+          "description": "Contains client records specific to a business. Each document includes denormalized 'businessProfileId', 'ownerId', and 'members' map (copied from the parent BusinessProfile) for authorization independence.",
+          "params": [
+            {
+              "name": "businessProfileId",
+              "description": "The ID of the parent BusinessProfile."
+            },
+            {
+              "name": "clientId",
+              "description": "Unique identifier for a Client."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/businessProfiles/{businessProfileId}/appointments/{appointmentId}",
+        "definition": {
+          "entityName": "Appointment",
+          "schema": {
+            "$ref": "#/backend/entities/Appointment"
+          },
+          "description": "Stores scheduled appointments for clients within a specific business. Each document includes denormalized 'businessProfileId', 'ownerId', and 'members' map for authorization independence.",
+          "params": [
+            {
+              "name": "businessProfileId",
+              "description": "The ID of the parent BusinessProfile."
+            },
+            {
+              "name": "appointmentId",
+              "description": "Unique identifier for an Appointment."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/businessProfiles/{businessProfileId}/invoices/{invoiceId}",
+        "definition": {
+          "entityName": "Invoice",
+          "schema": {
+            "$ref": "#/backend/entities/Invoice"
+          },
+          "description": "Manages invoices issued by a business to its clients. Each document includes denormalized 'businessProfileId', 'ownerId', and 'members' map for authorization independence.",
+          "params": [
+            {
+              "name": "businessProfileId",
+              "description": "The ID of the parent BusinessProfile."
+            },
+            {
+              "name": "invoiceId",
+              "description": "Unique identifier for an Invoice."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/businessProfiles/{businessProfileId}/invoices/{invoiceId}/items/{invoiceItemId}",
+        "definition": {
+          "entityName": "InvoiceItem",
+          "schema": {
+            "$ref": "#/backend/entities/InvoiceItem"
+          },
+          "description": "Stores individual line items for a specific invoice. Each document includes denormalized 'invoiceId', 'businessProfileId', 'ownerId', and 'members' map for authorization independence.",
+          "params": [
+            {
+              "name": "businessProfileId",
+              "description": "The ID of the parent BusinessProfile."
+            },
+            {
+              "name": "invoiceId",
+              "description": "The ID of the parent Invoice."
+            },
+            {
+              "name": "invoiceItemId",
+              "description": "Unique identifier for an InvoiceItem."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/businessProfiles/{businessProfileId}/expenseCategories/{expenseCategoryId}",
+        "definition": {
+          "entityName": "ExpenseCategory",
+          "schema": {
+            "$ref": "#/backend/entities/ExpenseCategory"
+          },
+          "description": "Defines custom expense categories for a business. Each document includes denormalized 'businessProfileId', 'ownerId', and 'members' map for authorization independence.",
+          "params": [
+            {
+              "name": "businessProfileId",
+              "description": "The ID of the parent BusinessProfile."
+            },
+            {
+              "name": "expenseCategoryId",
+              "description": "Unique identifier for an ExpenseCategory."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/businessProfiles/{businessProfileId}/expenses/{expenseId}",
+        "definition": {
+          "entityName": "Expense",
+          "schema": {
+            "$ref": "#/backend/entities/Expense"
+          },
+          "description": "Records individual expenses incurred by the business. Each document includes denormalized 'businessProfileId', 'ownerId', and 'members' map for authorization independence.",
+          "params": [
+            {
+              "name": "businessProfileId",
+              "description": "The ID of the parent BusinessProfile."
+            },
+            {
+              "name": "expenseId",
+              "description": "Unique identifier for an Expense."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure for BizFlow is designed to prioritize security, scalability, and debuggability, adhering strictly to the core design principles. The central tenet is **Authorization Independence**, achieved through extensive denormalization of authorization context. Each `BusinessProfile` serves as the root of a logical organizational hierarchy, and all associated data (Clients, Appointments, Invoices, Expenses, ExpenseCategories) are stored in subcollections.\n\nTo ensure **Authorization Independence (CRITICAL)** and avoid inefficient `get()` calls in security rules, the primary authorization context – specifically the `ownerId` (the Firebase UID of the business creator) and a `members` map (mapping UIDs to roles for collaborative access) – is denormalized from the top-level `BusinessProfile` document into *every* document within its subcollections (Clients, Appointments, Invoices, ExpenseCategories, Expenses, and InvoiceItems). This means any document can determine if `request.auth.uid` has permission to access it solely by inspecting its own fields, rather than needing to query a parent document. This approach enables atomic operations and simplifies security rule logic significantly.\n\n**QAPs (Queries as Permissions)** are fully supported by this structure. Since every document contains the `businessProfileId`, `ownerId`, and `members` map, a user can securely query their allowed data. For example, to list all clients for a business, the query would target `/businessProfiles/{businessProfileId}/clients` and the security rule would verify that the `request.auth.uid` is present in the denormalized `members` map of each `client` document being read. This eliminates the possibility of users inadvertently filtering data they shouldn't even be aware of, as rules are applied before data is returned.\n\n**Structural Segregation** is maintained by ensuring all documents within a given collection (`clients`, `appointments`, etc.) share the same security posture – they are all private to the `BusinessProfile` they belong to and accessible only by its authorized members. **Access Modeling** consistently uses hierarchical paths for user-owned business data (`/businessProfiles/{businessProfileId}/...`) and standardizes on the **Membership Map** for collaborative access, storing roles directly in the database (**DBAC**).\n\nFinally, **Data Clarity and Predictability** are ensured through consistent semantic naming for paths and parameters, explicit state modeling (e.g., `status` fields), and strict adherence to the defined entity schemas. Wildcards like `{businessProfileId}`, `{clientId}`, etc., are descriptive, making the intent of each path clear. While denormalization requires careful data synchronization (e.g., via Cloud Functions when `BusinessProfile` `members` change), it provides unparalleled security rule simplicity and atomic operational benefits."
+  }
+}

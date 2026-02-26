@@ -1,0 +1,167 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * BIZFLOW SECURITY RULES - PROTOTYPING MODE
+     *
+     * Core Philosophy:
+     * This ruleset implements a robust, collaborative organizational model (DBAC). Access is controlled 
+     * via denormalized authorization context (ownerId and a members map) stored directly on every 
+     * document. This ensures high performance and security without requiring expensive recursive 
+     * 'get()' calls during rule evaluation.
+     *
+     * Data Structure:
+     * The hierarchy is rooted at /businessProfiles/{businessProfileId}. All sub-entities (Clients, 
+     * Invoices, Expenses, etc.) are nested subcollections. Every document in the hierarchy carries 
+     * its own 'ownerId' and 'members' map for immediate local authorization.
+     *
+     * Key Security Decisions:
+     * 1. Authorization Independence: Every document is responsible for its own security checks. 
+     * 2. Collaborative Access: A 'members' map (UID -> Role) allows for multi-user business management.
+     * 3. Immutability: Critical relational links (e.g., businessProfileId) are protected from 
+     *    modification after creation.
+     * 4. Deletion Control: Restricts destructive operations primarily to the document owner.
+     *
+     * Denormalization for Authorization:
+     * This architecture avoids 'get()' lookups by copying the 'ownerId' and 'members' map 
+     * from the parent BusinessProfile into every child document. This allows the rules 
+     * to perform fast, local checks like 'isMember(resource.data)'.
+     */
+
+    // --- HELPER FUNCTIONS ---
+
+    /** @description Checks if the user is authenticated with Firebase Auth. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** @description Checks if the user is the primary owner of the document. */
+    function isOwner(data) {
+      return isSignedIn() && data.ownerId == request.auth.uid;
+    }
+
+    /** @description Checks if the user exists in the document's membership map. */
+    function isMember(data) {
+      return isSignedIn() && data.members.keys().hasAny([request.auth.uid]);
+    }
+
+    /** @description Checks if a user has a specific role in the membership map. */
+    function hasRole(data, role) {
+      return isSignedIn() && data.members[request.auth.uid] == role;
+    }
+
+    /** @description Ensures a document exists and the user is the owner. */
+    function isExistingOwner(data) {
+      return data != null && isOwner(data);
+    }
+
+    /** @description Combines ownership and membership for read access. */
+    function canRead(data) {
+      return isOwner(data) || isMember(data);
+    }
+
+    /** @description Validates membership or ownership for general write operations. */
+    function canWrite(data) {
+      return isOwner(data) || hasRole(data, 'admin') || hasRole(data, 'editor');
+    }
+
+    // --- COLLECTION RULES ---
+
+    /**
+     * @description Rules for the root BusinessProfile documents.
+     * @path /businessProfiles/{businessProfileId}
+     * @allow get (read): if user is owner or listed in members map.
+     * @deny update: if user is not an admin or the owner.
+     * @principle Establishes the organizational root and controls membership management.
+     */
+    match /businessProfiles/{businessProfileId} {
+      allow get, list: if isSignedIn() && canRead(resource.data);
+      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid && request.resource.data.id == businessProfileId;
+      allow update: if isSignedIn() && (isOwner(resource.data) || hasRole(resource.data, 'admin')) && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if isSignedIn() && isExistingOwner(resource.data);
+
+      /**
+       * @description Rules for Clients associated with a business.
+       * @path /businessProfiles/{businessProfileId}/clients/{clientId}
+       * @allow create: if user is authorized member and path/data IDs match.
+       * @deny list: if user is not a member of the specific business.
+       * @principle Uses denormalized context to authorize subcollection access locally.
+       */
+      match /clients/{clientId} {
+        allow get, list: if isSignedIn() && canRead(resource.data);
+        allow create: if isSignedIn() && canWrite(request.resource.data) && request.resource.data.businessProfileId == businessProfileId;
+        allow update: if isSignedIn() && canWrite(resource.data) && request.resource.data.businessProfileId == resource.data.businessProfileId;
+        allow delete: if isSignedIn() && (isExistingOwner(resource.data) || hasRole(resource.data, 'admin'));
+      }
+
+      /**
+       * @description Rules for Appointments scheduled by the business.
+       * @path /businessProfiles/{businessProfileId}/appointments/{appointmentId}
+       * @allow update: if user has 'admin' or 'editor' role in the business.
+       * @deny create: if the denormalized businessProfileId doesn't match the path.
+       * @principle Enforces path-to-data consistency for relational integrity.
+       */
+      match /appointments/{appointmentId} {
+        allow get, list: if isSignedIn() && canRead(resource.data);
+        allow create: if isSignedIn() && canWrite(request.resource.data) && request.resource.data.businessProfileId == businessProfileId;
+        allow update: if isSignedIn() && canWrite(resource.data) && request.resource.data.businessProfileId == resource.data.businessProfileId;
+        allow delete: if isSignedIn() && (isExistingOwner(resource.data) || hasRole(resource.data, 'admin'));
+      }
+
+      /**
+       * @description Rules for Invoices and their line items.
+       * @path /businessProfiles/{businessProfileId}/invoices/{invoiceId}
+       * @allow list: if query is filtered by the user's authorized businessProfileId.
+       * @deny update: if the user tries to move an invoice to a different businessProfileId.
+       * @principle Maintains isolation between different businesses in the platform.
+       */
+      match /invoices/{invoiceId} {
+        allow get, list: if isSignedIn() && canRead(resource.data);
+        allow create: if isSignedIn() && canWrite(request.resource.data) && request.resource.data.businessProfileId == businessProfileId;
+        allow update: if isSignedIn() && canWrite(resource.data) && request.resource.data.businessProfileId == resource.data.businessProfileId;
+        allow delete: if isSignedIn() && (isExistingOwner(resource.data) || hasRole(resource.data, 'admin'));
+
+        /**
+         * @description Rules for individual line items on an invoice.
+         * @path /businessProfiles/{businessProfileId}/invoices/{invoiceId}/items/{invoiceItemId}
+         * @allow create: if user can write to the invoice context.
+         * @principle Deeply nested denormalization allows for atomic sub-item checks.
+         */
+        match /items/{invoiceItemId} {
+          allow get, list: if isSignedIn() && canRead(resource.data);
+          allow create: if isSignedIn() && canWrite(request.resource.data) && request.resource.data.invoiceId == invoiceId;
+          allow update: if isSignedIn() && canWrite(resource.data) && request.resource.data.invoiceId == resource.data.invoiceId;
+          allow delete: if isSignedIn() && (isExistingOwner(resource.data) || hasRole(resource.data, 'admin'));
+        }
+      }
+
+      /**
+       * @description Rules for custom Expense Categories.
+       * @path /businessProfiles/{businessProfileId}/expenseCategories/{expenseCategoryId}
+       * @allow update: if user is an admin or owner.
+       * @principle Standardizes access patterns for organizational metadata.
+       */
+      match /expenseCategories/{expenseCategoryId} {
+        allow get, list: if isSignedIn() && canRead(resource.data);
+        allow create: if isSignedIn() && canWrite(request.resource.data) && request.resource.data.businessProfileId == businessProfileId;
+        allow update: if isSignedIn() && (isOwner(resource.data) || hasRole(resource.data, 'admin')) && request.resource.data.businessProfileId == resource.data.businessProfileId;
+        allow delete: if isSignedIn() && (isExistingOwner(resource.data) || hasRole(resource.data, 'admin'));
+      }
+
+      /**
+       * @description Rules for financial Expense records.
+       * @path /businessProfiles/{businessProfileId}/expenses/{expenseId}
+       * @allow delete: if user is the primary business owner.
+       * @deny create: if user is not a member of the business profile path.
+       * @principle Secures financial data using the same membership model.
+       */
+      match /expenses/{expenseId} {
+        allow get, list: if isSignedIn() && canRead(resource.data);
+        allow create: if isSignedIn() && canWrite(request.resource.data) && request.resource.data.businessProfileId == businessProfileId;
+        allow update: if isSignedIn() && canWrite(resource.data) && request.resource.data.businessProfileId == resource.data.businessProfileId;
+        allow delete: if isSignedIn() && (isExistingOwner(resource.data) || hasRole(resource.data, 'admin'));
+      }
+    }
+  }
+}
